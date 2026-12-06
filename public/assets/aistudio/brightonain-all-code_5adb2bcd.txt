@@ -1,0 +1,2665 @@
+INSTRUCTIONS FOR THE AI:
+Recreate this website project EXACTLY as written below. It is a React + Vite + TypeScript + Tailwind v4 site called "Brightonain" (a video editing brand by Oladele Bright). Create every file at the path shown after "===== FILE:" with exactly the content that follows it. Do not redesign, shorten, rename or "improve" anything. After creating the files, install the dependencies listed in package.json and make sure the site runs.
+I will upload the image files separately. Images must be saved at these exact paths:
+- public/assets/aistudio/brightonian_picture_f1e0d563.jpg
+- src/assets/images/hero_editing_suite_1796504752762.jpg
+- src/assets/images/portfolio_social_reel_1796504753180.jpg
+- src/assets/images/editor_oladele_bright_1796504755765.jpg
+- src/assets/images/portfolio_youtube_doc_1796504753976.jpg
+- src/assets/images/portfolio_brand_advert_1796504754378.jpg
+- src/assets/images/portfolio_wedding_film_1796504754494.jpg
+Also create an empty folder public/reels/.
+
+
+===== FILE: package.json =====
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-icons": "^5.7.0",
+    "three": "^0.187.0",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}
+
+===== END FILE =====
+
+===== FILE: tsconfig.json =====
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "types": ["vite/client"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "exclude": ["dist"]
+}
+
+===== END FILE =====
+
+===== FILE: vite.config.ts =====
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import fs from 'fs';
+import path from 'path';
+import {defineConfig} from 'vite';
+
+export default defineConfig(() => {
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      // Copies src/assets into dist/ so root-relative URLs like
+      // "/src/assets/images/..." (e.g. generate_image output) still resolve
+      // in production builds. Do not remove.
+      {
+        name: 'copy-unbundled-src-assets',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distAssets = path.resolve(distDir, 'src/assets');
+          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+    ],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, '.'),
+      },
+    },
+    server: {
+      // HMR is disabled in AI Studio via DISABLE_HMR env var.
+      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      hmr: process.env.DISABLE_HMR !== 'true',
+      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
+      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+  };
+});
+
+===== END FILE =====
+
+===== FILE: index.html =====
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brightonain | Video Editing</title>
+    <meta
+      name="description"
+      content="Illuminating brands through video. Professional video editing for creators, businesses, weddings, and AI video production by Oladele Bright."
+    />
+    <meta property="og:title" content="Brightonain | Video Editing" />
+    <meta
+      property="og:description"
+      content="Illuminating brands through video. Professional video editing for creators, businesses, weddings, and AI video production by Oladele Bright."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Montserrat:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#0A0A0A] text-white antialiased selection:bg-[#F5A623]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+===== END FILE =====
+
+===== FILE: src/App.tsx =====
+import {useState} from 'react';
+import {AboutSection} from './components/AboutSection';
+import {BeforeAfterSection} from './components/BeforeAfterSection';
+import {ContactSection} from './components/ContactSection';
+import {FaqSection} from './components/FaqSection';
+import {FixedContactBar} from './components/FixedContactBar';
+import {Footer} from './components/Footer';
+import {HeroSection} from './components/HeroSection';
+import {Navbar} from './components/Navbar';
+import {PortfolioSection} from './components/PortfolioSection';
+import {ProcessSection} from './components/ProcessSection';
+import {ServicesSection} from './components/ServicesSection';
+import {TestimonialsSection} from './components/TestimonialsSection';
+import {type ServiceId, SITE_CONFIG} from './data/siteContent';
+
+export default function App() {
+  const [selectedService, setSelectedService] = useState<ServiceId>(
+    SITE_CONFIG.serviceOptions[0]
+  );
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
+      <Navbar />
+      <main>
+        <HeroSection />
+        <ServicesSection />
+        <PortfolioSection onSelectServiceForQuote={setSelectedService} />
+        <BeforeAfterSection />
+        <ProcessSection />
+        <TestimonialsSection />
+        <AboutSection />
+        <FaqSection />
+        <ContactSection selectedService={selectedService} />
+      </main>
+      <Footer />
+      <FixedContactBar />
+    </div>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/AboutSection.tsx =====
+import {User} from 'lucide-react';
+import {useState} from 'react';
+import {SITE_CONFIG} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+export function AboutSection() {
+  const [photoError, setPhotoError] = useState(false);
+
+  return (
+    <section
+      id="about"
+      className="border-b border-white/8 bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Portrait photo in rounded frame with gold border */}
+            <div className="mx-auto w-full max-w-xs sm:max-w-sm lg:col-span-5 lg:max-w-none">
+              <div className="relative aspect-square overflow-hidden rounded-2xl border-2 border-[#F5A623] bg-[#141414] shadow-[0_0_36px_rgba(245,166,35,0.14)]">
+                {!photoError ? (
+                  <img
+                    src={SITE_CONFIG.about.photoUrl}
+                    alt={`${SITE_CONFIG.ownerName}, video editor behind Brightonain`}
+                    referrerPolicy="no-referrer"
+                    onError={() => setPhotoError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#141414] p-6 text-center">
+                    <User className="mb-3 h-12 w-12 text-[#F5A623]" />
+                    <p className="font-display text-sm font-semibold text-white">
+                      {SITE_CONFIG.ownerName}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Bio & Tool Badges */}
+            <div className="lg:col-span-7">
+              <p className="text-sm font-medium text-[#F5A623]">
+                About the Editor · {SITE_CONFIG.location}
+              </p>
+
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                {SITE_CONFIG.about.heading}
+              </h2>
+
+              <p className="mt-4 text-lg leading-relaxed text-white sm:text-xl">
+                {SITE_CONFIG.about.bio}
+              </p>
+
+              <p className="mt-4 text-sm leading-relaxed text-neutral-400 sm:text-base">
+                {SITE_CONFIG.about.secondaryBio}
+              </p>
+
+              {/* Row of editing tool badges */}
+              <div className="mt-7">
+                <p className="text-xs font-medium text-neutral-400">
+                  Primary Editing Tools
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  {SITE_CONFIG.about.tools.map((tool) => (
+                    <span
+                      key={tool}
+                      className="inline-flex items-center rounded-lg border border-white/12 bg-[#141414] px-3.5 py-2 text-xs font-semibold text-neutral-200 transition-colors hover:border-[#F5A623]/45 hover:text-white sm:text-sm"
+                    >
+                      {tool}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </FadeInSection>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/BeforeAfterSection.tsx =====
+import {useState} from 'react';
+import {SITE_CONFIG} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+export function BeforeAfterSection() {
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  return (
+    <section
+      aria-labelledby="before-after-heading"
+      className="border-b border-white/8 bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="max-w-2xl">
+            <h2
+              id="before-after-heading"
+              className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl"
+            >
+              Before &amp; After
+            </h2>
+            <p className="mt-2 text-sm text-neutral-400 sm:text-base">
+              See the difference intentional pacing, color grading, and sound design make.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {SITE_CONFIG.beforeAfter.map((item) => {
+              const hasImage = !failedImages[item.id];
+              return (
+                <article
+                  key={item.id}
+                  className="rounded-xl border border-white/8 bg-[#141414] p-5 transition-all duration-200 hover:border-[#F5A623]/40 sm:p-6"
+                >
+                  <h3 className="font-display text-lg font-bold text-white">
+                    {item.title}
+                  </h3>
+
+                  {/* Side-by-side Before and After visual frames */}
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+                    {/* Before side */}
+                    <div className="flex flex-col">
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10 bg-[#0F0F0F]">
+                        {hasImage ? (
+                          <img
+                            src={item.previewImage}
+                            alt={`${item.title} raw unedited before frame`}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({...prev, [item.id]: true}))
+                            }
+                            className="h-full w-full object-cover grayscale contrast-75 brightness-90 saturate-50"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-[#181818] text-xs text-neutral-400">
+                            Raw LOG Frame
+                          </div>
+                        )}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
+                        />
+                        <span className="absolute bottom-2.5 left-2.5 text-[11px] font-semibold text-neutral-200 sm:text-xs">
+                          Before
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-neutral-400">
+                        {item.beforeSummary}
+                      </p>
+                    </div>
+
+                    {/* After side */}
+                    <div className="flex flex-col">
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#F5A623]/45 bg-[#0F0F0F]">
+                        {hasImage ? (
+                          <img
+                            src={item.previewImage}
+                            alt={`${item.title} color-graded final after frame`}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({...prev, [item.id]: true}))
+                            }
+                            className="h-full w-full object-cover contrast-105 saturate-115"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#231A0B] to-[#111111] text-xs text-[#F5A623]">
+                            Graded Final Frame
+                          </div>
+                        )}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
+                        />
+                        <span className="absolute bottom-2.5 left-2.5 text-[11px] font-bold text-[#F5A623] sm:text-xs">
+                          After
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-neutral-300">
+                        {item.afterSummary}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="mt-4 border-t border-white/8 pt-4 text-sm leading-relaxed text-neutral-300">
+                    {item.caption}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </FadeInSection>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/ContactSection.tsx =====
+import {CheckCircle2, ExternalLink, Send} from 'lucide-react';
+import {FaLinkedin} from 'react-icons/fa';
+import {SiGmail, SiInstagram, SiWhatsapp} from 'react-icons/si';
+import {type FormEvent, useEffect, useState} from 'react';
+import {type ServiceId, SITE_CONFIG} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+interface ContactSectionProps {
+  selectedService: ServiceId;
+}
+
+export function ContactSection({selectedService}: ContactSectionProps) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [service, setService] = useState<ServiceId>(selectedService);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submittedMailto, setSubmittedMailto] = useState<string | null>(null);
+
+  useEffect(() => {
+    setService(selectedService);
+  }, [selectedService]);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName) {
+      setError('Please enter your name.');
+      return;
+    }
+
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (!trimmedMessage) {
+      setError('Please share a brief message about your video project.');
+      return;
+    }
+
+    const subject = `Video Editing Inquiry — ${service} (${trimmedName})`;
+    const body = [
+      `Name: ${trimmedName}`,
+      `Email: ${trimmedEmail}`,
+      `Service: ${service}`,
+      '',
+      'Project Details:',
+      trimmedMessage,
+    ].join('\n');
+
+    const mailtoLink = `mailto:${encodeURIComponent(
+      SITE_CONFIG.contact.email
+    )}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    setSubmittedMailto(mailtoLink);
+    window.location.href = mailtoLink;
+  };
+
+  return (
+    <section
+      id="contact"
+      className="bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Let&apos;s Work Together
+            </h2>
+            <p className="mt-2 text-sm text-neutral-400 sm:text-base">
+              Tell me about your footage, deadline, and goals. Your email app will open ready to send.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Mailto Contact Form */}
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="rounded-2xl border border-white/8 bg-[#141414] p-6 sm:p-8 lg:col-span-7"
+            >
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="block text-xs font-semibold text-neutral-200"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your full name"
+                    className="mt-2 min-h-[44px] w-full rounded-lg border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-[#F5A623] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-xs font-semibold text-neutral-200"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="mt-2 min-h-[44px] w-full rounded-lg border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-[#F5A623] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="contact-service"
+                  className="block text-xs font-semibold text-neutral-200"
+                >
+                  Service
+                </label>
+                <select
+                  id="contact-service"
+                  value={service}
+                  onChange={(e) => setService(e.target.value as ServiceId)}
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white transition-colors focus:border-[#F5A623] focus:outline-none"
+                >
+                  {SITE_CONFIG.serviceOptions.map((option) => (
+                    <option key={option} value={option} className="bg-[#141414] text-white">
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="contact-message"
+                  className="block text-xs font-semibold text-neutral-200"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share footage length, target platform, style references, or your deadline..."
+                  className="mt-2 w-full rounded-lg border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-[#F5A623] focus:outline-none"
+                />
+              </div>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-200"
+                >
+                  {error}
+                </p>
+              )}
+
+              {submittedMailto && (
+                <div
+                  role="status"
+                  className="mt-4 flex flex-col gap-2 rounded-lg border border-[#F5A623]/40 bg-[#F5A623]/10 p-3.5 text-xs text-neutral-100 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F5A623]" />
+                    <span>Your email draft is ready. If it didn’t open automatically:</span>
+                  </div>
+                  <a
+                    href={submittedMailto}
+                    className="inline-flex items-center gap-1 font-bold text-[#F5A623] underline underline-offset-2 whitespace-nowrap"
+                  >
+                    <span>Open Email App</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#F5A623] px-6 py-3 text-sm font-bold text-[#0A0A0A] transition-all duration-200 hover:bg-[#FFB845] hover:shadow-[0_0_24px_rgba(245,166,35,0.35)] sm:w-auto"
+              >
+                <Send className="h-4 w-4" />
+                <span>Send Inquiry via Email</span>
+              </button>
+            </form>
+
+            {/* Direct Contact Panel beside the form */}
+            <aside className="flex flex-col justify-between rounded-2xl border border-white/8 bg-[#141414] p-6 sm:p-8 lg:col-span-5">
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">
+                  Direct Channels
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+                  Prefer reaching out directly? Message me on WhatsApp, send an email, or connect on Instagram or LinkedIn to discuss your next edit.
+                </p>
+
+                <div className="mt-6 flex flex-col gap-3">
+                  <a
+                    href={`mailto:${SITE_CONFIG.contact.email}`}
+                    className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:border-[#F5A623]/60 hover:shadow-[0_0_20px_rgba(245,166,35,0.12)]"
+                  >
+                    <span className="flex items-center gap-3 truncate">
+                      <SiGmail className="h-5 w-5 shrink-0 text-[#EA4335]" />
+                      <span className="truncate">Email · {SITE_CONFIG.contact.email}</span>
+                    </span>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-neutral-400" />
+                  </a>
+
+                  <a
+                    href={SITE_CONFIG.contact.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:border-[#F5A623]/60 hover:shadow-[0_0_20px_rgba(245,166,35,0.12)]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <SiWhatsapp className="h-5 w-5 shrink-0 text-[#25D366]" />
+                      <span>WhatsApp · {SITE_CONFIG.contact.whatsappDisplay}</span>
+                    </span>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-neutral-400" />
+                  </a>
+
+                  <a
+                    href={SITE_CONFIG.contact.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:border-[#F5A623]/60 hover:shadow-[0_0_20px_rgba(245,166,35,0.12)]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <SiInstagram className="h-5 w-5 shrink-0 text-[#E1306C]" />
+                      <span>Instagram</span>
+                    </span>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-neutral-400" />
+                  </a>
+
+                  <a
+                    href={SITE_CONFIG.contact.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:border-[#F5A623]/60 hover:shadow-[0_0_20px_rgba(245,166,35,0.12)]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <FaLinkedin className="h-5 w-5 shrink-0 text-[#0A66C2]" />
+                      <span>LinkedIn Profile</span>
+                    </span>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-neutral-400" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-8 border-t border-white/8 pt-5 text-xs text-neutral-400">
+                <p className="font-medium text-neutral-300">
+                  Based in Nigeria, working with clients worldwide.
+                </p>
+                <p className="mt-1">
+                  Available for creators &amp; brands in Nigeria and worldwide.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </FadeInSection>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/FadeInSection.tsx =====
+import type {ReactNode} from 'react';
+import {motion, useReducedMotion} from 'motion/react';
+
+interface FadeInSectionProps {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}
+
+export function FadeInSection({
+  children,
+  className = '',
+  delay = 0,
+}: FadeInSectionProps) {
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{opacity: 0, y: 18}}
+      whileInView={{opacity: 1, y: 0}}
+      viewport={{once: true, amount: 0.08}}
+      transition={{
+        duration: 0.45,
+        delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/FaqSection.tsx =====
+import {ChevronDown} from 'lucide-react';
+import {useState} from 'react';
+import {SITE_CONFIG} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+export function FaqSection() {
+  const [openId, setOpenId] = useState<string | null>(SITE_CONFIG.faqs[0]?.id ?? null);
+
+  const toggleFaq = (id: string) => {
+    setOpenId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <section
+      id="faq"
+      className="border-b border-white/8 bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="text-left sm:text-center">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2 text-sm text-neutral-400 sm:text-base">
+              Quick answers on turnaround, revisions, file delivery, and payment.
+            </p>
+          </div>
+
+          <div className="mt-8 space-y-3">
+            {SITE_CONFIG.faqs.map((faq) => {
+              const isOpen = openId === faq.id;
+              const panelId = `${faq.id}-panel`;
+              return (
+                <div
+                  key={faq.id}
+                  className={`overflow-hidden rounded-xl border transition-colors duration-200 ${
+                    isOpen
+                      ? 'border-[#F5A623]/45 bg-[#141414]'
+                      : 'border-white/8 bg-[#141414] hover:border-white/20'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleFaq(faq.id)}
+                    className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  >
+                    <span className="font-display text-sm font-bold text-white sm:text-base">
+                      {faq.question}
+                    </span>
+                    <ChevronDown
+                      className={`h-5 w-5 shrink-0 text-[#F5A623] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      id={panelId}
+                      className="border-t border-white/8 px-5 pb-5 pt-3 text-sm leading-relaxed text-neutral-300"
+                    >
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </FadeInSection>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/FixedContactBar.tsx =====
+import {FaLinkedin} from 'react-icons/fa';
+import {SiGmail, SiInstagram, SiWhatsapp} from 'react-icons/si';
+import {SITE_CONFIG} from '../data/siteContent';
+
+const CONTACT_CHANNELS = [
+  {
+    id: 'gmail',
+    label: 'Gmail',
+    href: `mailto:${SITE_CONFIG.contact.email}`,
+    hoverShadow: 'hover:shadow-[0_0_20px_rgba(234,67,53,0.6)]',
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    href: SITE_CONFIG.contact.whatsappUrl,
+    hoverShadow: 'hover:shadow-[0_0_20px_rgba(37,211,102,0.6)]',
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    href: SITE_CONFIG.contact.instagramUrl,
+    hoverShadow: 'hover:shadow-[0_0_20px_rgba(225,48,108,0.6)]',
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    href: SITE_CONFIG.contact.linkedinUrl,
+    hoverShadow: 'hover:shadow-[0_0_20px_rgba(10,102,194,0.6)]',
+  },
+] as const;
+
+export function FixedContactBar() {
+  return (
+    <aside
+      aria-label="Direct contact channels"
+      className="fixed right-2.5 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-2.5 sm:right-4 sm:gap-3"
+    >
+      {/* Hidden SVG gradient definition for official Instagram gradient mark */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <defs>
+          <linearGradient
+            id="brightonain-ig-gradient"
+            x1="0%"
+            y1="100%"
+            x2="100%"
+            y2="0%"
+          >
+            <stop offset="0%" stopColor="#FCAF45" />
+            <stop offset="30%" stopColor="#F77737" />
+            <stop offset="65%" stopColor="#E1306C" />
+            <stop offset="100%" stopColor="#833AB4" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {CONTACT_CHANNELS.map((item) => (
+        <a
+          key={item.id}
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={item.label}
+          className={`group relative flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white shadow-[0_4px_16px_rgba(0,0,0,0.45)] transition-all duration-200 hover:scale-110 sm:h-11 sm:w-11 ${item.hoverShadow}`}
+        >
+          {item.id === 'gmail' && (
+            <SiGmail className="h-5 w-5 text-[#EA4335]" aria-hidden="true" />
+          )}
+          {item.id === 'whatsapp' && (
+            <SiWhatsapp className="h-5 w-5 text-[#25D366]" aria-hidden="true" />
+          )}
+          {item.id === 'instagram' && (
+            <SiInstagram
+              className="h-5 w-5"
+              style={{fill: 'url(#brightonain-ig-gradient)'}}
+              aria-hidden="true"
+            />
+          )}
+          {item.id === 'linkedin' && (
+            <FaLinkedin className="h-5 w-5 text-[#0A66C2]" aria-hidden="true" />
+          )}
+
+          {/* Hover tooltip label */}
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-md border border-white/12 bg-[#141414] px-2.5 py-1 text-xs font-semibold text-white opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 sm:block"
+          >
+            {item.label}
+          </span>
+        </a>
+      ))}
+    </aside>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/Footer.tsx =====
+import {FaLinkedin} from 'react-icons/fa';
+import {SiGmail, SiInstagram, SiWhatsapp} from 'react-icons/si';
+import {SITE_CONFIG} from '../data/siteContent';
+
+export function Footer() {
+  return (
+    <footer className="border-t border-white/8 bg-[#0A0A0A] pb-24 pt-12 sm:pb-12">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <a
+              href="#top"
+              className="font-display text-xl font-extrabold tracking-tight text-white"
+            >
+              <span className="text-[#F5A623]">{SITE_CONFIG.brandPrefix}</span>
+              <span>{SITE_CONFIG.brandSuffix}</span>
+            </a>
+            <p className="mt-2 text-sm text-neutral-400">
+              {SITE_CONFIG.tagline}
+            </p>
+          </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-neutral-300"
+          >
+            {SITE_CONFIG.navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="transition-colors hover:text-[#F5A623] whitespace-nowrap"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <a
+              href={`mailto:${SITE_CONFIG.contact.email}`}
+              aria-label="Email Brightonain"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#141414] text-neutral-300 transition-colors hover:border-[#F5A623]/50 hover:text-[#F5A623]"
+            >
+              <SiGmail className="h-4 w-4" />
+            </a>
+            <a
+              href={SITE_CONFIG.contact.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Brightonain on WhatsApp"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#141414] text-neutral-300 transition-colors hover:border-[#F5A623]/50 hover:text-[#F5A623]"
+            >
+              <SiWhatsapp className="h-4 w-4" />
+            </a>
+            <a
+              href={SITE_CONFIG.contact.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Brightonain on Instagram"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#141414] text-neutral-300 transition-colors hover:border-[#F5A623]/50 hover:text-[#F5A623]"
+            >
+              <SiInstagram className="h-4 w-4" />
+            </a>
+            <a
+              href={SITE_CONFIG.contact.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Brightonain on LinkedIn"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#141414] text-neutral-300 transition-colors hover:border-[#F5A623]/50 hover:text-[#F5A623]"
+            >
+              <FaLinkedin className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-8 border-t border-white/8 pt-6 text-xs text-neutral-500">
+          <p>{SITE_CONFIG.copyright}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/Hero3DBackground.tsx =====
+import {useEffect, useRef} from 'react';
+import * as THREE from 'three';
+
+function detectSoftwareWebGL(): {supported: boolean; isSoftware: boolean} {
+  try {
+    const probeCanvas = document.createElement('canvas');
+    const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+    if (!gl) return {supported: false, isSoftware: true};
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    const isSoftware = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    return {supported: true, isSoftware};
+  } catch {
+    return {supported: false, isSoftware: true};
+  }
+}
+
+function createGlowParticleTexture(): THREE.CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    const half = size / 2;
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
+    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    gradient.addColorStop(0.28, 'rgba(255, 215, 130, 0.78)');
+    gradient.addColorStop(0.62, 'rgba(245, 166, 35, 0.24)');
+    gradient.addColorStop(1, 'rgba(245, 166, 35, 0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function createStreakTexture(): THREE.CanvasTexture {
+  const width = 256;
+  const height = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    const hGrad = ctx.createLinearGradient(0, 0, width, 0);
+    hGrad.addColorStop(0, 'rgba(245, 166, 35, 0)');
+    hGrad.addColorStop(0.25, 'rgba(245, 166, 35, 0.42)');
+    hGrad.addColorStop(0.5, 'rgba(255, 214, 135, 0.85)');
+    hGrad.addColorStop(0.75, 'rgba(255, 122, 26, 0.35)');
+    hGrad.addColorStop(1, 'rgba(255, 122, 26, 0)');
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Soft vertical feather mask
+    ctx.globalCompositeOperation = 'destination-in';
+    const vGrad = ctx.createLinearGradient(0, 0, 0, height);
+    vGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vGrad.addColorStop(0.5, 'rgba(0, 0, 0, 1)');
+    vGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = vGrad;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+export function Hero3DBackground() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const {supported, isSoftware} = detectSoftwareWebGL();
+    if (!supported) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const isMobile = window.innerWidth < 768;
+    const particleCount = isMobile ? 65 : 165;
+    const streakCount = isMobile ? 6 : 16;
+
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || 640;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 40);
+    camera.position.set(0, 0, 10);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftware,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(isSoftware ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    renderer.setClearColor(0x000000, 0);
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+
+    container.appendChild(renderer.domElement);
+
+    const parallaxGroup = new THREE.Group();
+    scene.add(parallaxGroup);
+
+    // 1. Floating gold & orange glowing particles
+    const particleTexture = createGlowParticleTexture();
+    const particlePositions = new Float32Array(particleCount * 3);
+    const particleColors = new Float32Array(particleCount * 3);
+    const particleVelocities = new Float32Array(particleCount * 2);
+
+    const palette = [
+      new THREE.Color('#F5A623'),
+      new THREE.Color('#FFB845'),
+      new THREE.Color('#FF7A1A'),
+    ];
+
+    for (let i = 0; i < particleCount; i++) {
+      const i3 = i * 3;
+      const i2 = i * 2;
+      particlePositions[i3] = (Math.random() - 0.5) * 18;
+      particlePositions[i3 + 1] = (Math.random() - 0.5) * 10;
+      particlePositions[i3 + 2] = (Math.random() - 0.5) * 8 - 1;
+
+      const c = palette[i % palette.length];
+      particleColors[i3] = c.r;
+      particleColors[i3 + 1] = c.g;
+      particleColors[i3 + 2] = c.b;
+
+      particleVelocities[i2] = (Math.random() - 0.5) * 0.12;
+      particleVelocities[i2 + 1] = 0.08 + Math.random() * 0.16;
+    }
+
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(particlePositions, 3)
+    );
+    particleGeometry.setAttribute(
+      'color',
+      new THREE.BufferAttribute(particleColors, 3)
+    );
+
+    const particleMaterial = new THREE.PointsMaterial({
+      size: isMobile ? 0.24 : 0.28,
+      map: particleTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+
+    const particleSystem = new THREE.Points(particleGeometry, particleMaterial);
+    parallaxGroup.add(particleSystem);
+
+    // 2. Soft drifting gold/orange light streaks
+    const streakTexture = createStreakTexture();
+    const streakGeometry = new THREE.PlaneGeometry(1, 0.06);
+    const streakMaterials: THREE.MeshBasicMaterial[] = [];
+    const streaks: Array<{
+      mesh: THREE.Mesh;
+      speed: number;
+      baseY: number;
+      phase: number;
+    }> = [];
+
+    for (let i = 0; i < streakCount; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: streakTexture,
+        transparent: true,
+        opacity: 0.14 + Math.random() * 0.18,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      streakMaterials.push(mat);
+
+      const mesh = new THREE.Mesh(streakGeometry, mat);
+      const lengthScale = 2.6 + Math.random() * 4.2;
+      mesh.scale.set(lengthScale, 0.9 + Math.random() * 0.9, 1);
+      const y = (Math.random() - 0.5) * 8.5;
+      mesh.position.set(
+        (Math.random() - 0.5) * 18,
+        y,
+        (Math.random() - 0.5) * 5 - 1.5
+      );
+      mesh.rotation.z = -0.32 + (Math.random() - 0.5) * 0.18;
+
+      parallaxGroup.add(mesh);
+      streaks.push({
+        mesh,
+        speed: 0.22 + Math.random() * 0.35,
+        baseY: y,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    let pointerX = 0;
+    let pointerY = 0;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, {passive: true});
+
+    const handleResize = () => {
+      if (!container) return;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || 640;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(isSoftware ? 1 : Math.min(window.devicePixelRatio, 2));
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    const clock = new THREE.Clock();
+    let frameId = 0;
+    let disposed = false;
+
+    function afterDraw(cb: () => void) {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      if (typeof gl.fenceSync === 'function') {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          if (disposed) return;
+          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (state === gl.UNSIGNALED) {
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            frameId = window.setTimeout(cb, 80);
+          }
+        };
+        frameId = window.setTimeout(poll, 5);
+      } else {
+        frameId = window.setTimeout(cb, 80);
+      }
+    }
+
+    const tick = () => {
+      if (disposed) return;
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Drift particles smoothly upward and sideways
+      const posAttr = particleGeometry.getAttribute(
+        'position'
+      ) as THREE.BufferAttribute;
+      const posArr = posAttr.array as Float32Array;
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        const i2 = i * 2;
+        posArr[i3] += particleVelocities[i2] * delta;
+        posArr[i3 + 1] += particleVelocities[i2 + 1] * delta;
+
+        if (posArr[i3 + 1] > 5.2) {
+          posArr[i3 + 1] = -5.2;
+          posArr[i3] = (Math.random() - 0.5) * 18;
+        }
+        if (posArr[i3] > 9.5) posArr[i3] = -9.5;
+        if (posArr[i3] < -9.5) posArr[i3] = 9.5;
+      }
+      posAttr.needsUpdate = true;
+
+      // Drift soft light streaks diagonally
+      for (let i = 0; i < streaks.length; i++) {
+        const s = streaks[i];
+        s.mesh.position.x += s.speed * delta;
+        s.mesh.position.y = s.baseY + Math.sin(elapsed * 0.4 + s.phase) * 0.25;
+        if (s.mesh.position.x > 11) {
+          s.mesh.position.x = -11;
+        }
+      }
+
+      // Subtle mouse parallax
+      parallaxGroup.position.x = THREE.MathUtils.damp(
+        parallaxGroup.position.x,
+        -pointerX * 0.65,
+        3.2,
+        delta
+      );
+      parallaxGroup.position.y = THREE.MathUtils.damp(
+        parallaxGroup.position.y,
+        pointerY * 0.4,
+        3.2,
+        delta
+      );
+
+      renderer.render(scene, camera);
+
+      if (!prefersReducedMotion) {
+        if (isSoftware) afterDraw(tick);
+        else frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    tick();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('resize', handleResize);
+
+      particleGeometry.dispose();
+      particleMaterial.dispose();
+      particleTexture.dispose();
+
+      streakGeometry.dispose();
+      streakMaterials.forEach((m) => m.dispose());
+      streakTexture.dispose();
+
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    />
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/HeroSection.tsx =====
+import {ArrowRight, ChevronDown, Play} from 'lucide-react';
+import {useEffect, useRef, useState} from 'react';
+import {SITE_CONFIG} from '../data/siteContent';
+import {Hero3DBackground} from './Hero3DBackground';
+
+interface HeroReelCard {
+  id: string;
+  label: string;
+  duration: string;
+  /** Replace empty string with your uploaded vertical .mp4/.webm video path */
+  videoSrc: string;
+}
+
+const HERO_PORTRAIT_SRC = '/assets/aistudio/brightonian_picture_f1e0d563.jpg';
+
+// ---------------------------------------------------------------------------
+// HOW TO ADD YOUR REELS (the 6 videos that orbit around your photo)
+// 1. Put short vertical (9:16) videos, about 5-10 seconds each, in the
+//    public/reels/ folder, e.g. public/reels/reel1.mp4
+// 2. Replace each empty videoSrc below with its path, e.g. '/reels/reel1.mp4'
+// 3. Also update the label/duration if you like. Empty videoSrc = placeholder card.
+// ---------------------------------------------------------------------------
+const HERO_REELS: HeroReelCard[] = [
+  {id: 'reel-1', label: 'Reel 01', duration: '0:24', videoSrc: ''},
+  {id: 'reel-2', label: 'Reel 02', duration: '0:32', videoSrc: ''},
+  {id: 'reel-3', label: 'Reel 03', duration: '0:18', videoSrc: ''},
+  {id: 'reel-4', label: 'Reel 04', duration: '0:40', videoSrc: ''},
+  {id: 'reel-5', label: 'Reel 05', duration: '0:28', videoSrc: ''},
+  {id: 'reel-6', label: 'Reel 06', duration: '0:35', videoSrc: ''},
+];
+
+export function HeroSection() {
+  const [imgError, setImgError] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const pausedRef = useRef(false);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    let angle = 0.35;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const layoutCards = (currentAngle: number) => {
+      const stageWidth = stageRef.current?.clientWidth || 340;
+      const isCompact = stageWidth < 400;
+      const radiusX = isCompact ? 128 : Math.min(228, stageWidth * 0.41);
+      const radiusY = isCompact ? 32 : 48;
+      const total = HERO_REELS.length;
+
+      for (let i = 0; i < total; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        const theta = currentAngle + (i * Math.PI * 2) / total;
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+
+        // Front (cosT = 1) arcs slightly lower; back (cosT = -1) arcs behind shoulders
+        const x = sinT * radiusX;
+        const y = cosT * radiusY + 16;
+        const depth = (cosT + 1) / 2; // 0 = back, 1 = front
+
+        const scale = 0.64 + depth * 0.4;
+        const opacity = 0.34 + depth * 0.66;
+        const rotateY = -sinT * 18;
+        const zIndex =
+          cosT >= 0 ? 30 + Math.round(depth * 10) : 4 + Math.round(depth * 10);
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) perspective(900px) rotateY(${rotateY.toFixed(1)}deg)`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(zIndex);
+      }
+    };
+
+    layoutCards(angle);
+
+    if (prefersReducedMotion) return;
+
+    const animate = (now: number) => {
+      const deltaSec = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!pausedRef.current) {
+        angle += deltaSec * 0.32;
+        layoutCards(angle);
+      }
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    rafId = requestAnimationFrame(animate);
+
+    const handleResize = () => layoutCards(angle);
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  return (
+    <section
+      id="top"
+      className="relative isolate overflow-hidden border-b border-white/8 bg-[#0A0A0A]"
+    >
+      {/* Three.js animated 3D gold/orange particles & soft light streaks */}
+      <Hero3DBackground />
+
+      {/* Subtle warm gold radial glow behind hero */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[#F5A623]/14 blur-[120px]"
+      />
+
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 sm:pb-12 sm:pt-20 lg:px-8 lg:pt-24">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
+          {/* Left column: Availability dot, label, headline, sub-text, CTAs, tool badges */}
+          <div className="flex flex-col justify-center lg:col-span-6">
+            <div className="mb-3 flex items-center gap-2 text-xs font-medium text-neutral-300">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              </span>
+              <span>Available for new projects</span>
+            </div>
+
+            <p className="mb-3 text-sm font-medium tracking-wide text-[#F5A623]">
+              {SITE_CONFIG.tagline}
+            </p>
+
+            <h1
+              className="font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]"
+              style={{textWrap: 'balance'}}
+            >
+              {SITE_CONFIG.hero.headline}
+            </h1>
+
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+              {SITE_CONFIG.hero.subline}
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a
+                href="#contact"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#F5A623] px-6 py-3 text-sm font-bold text-[#0A0A0A] transition-all duration-200 hover:bg-[#FFB845] hover:shadow-[0_0_28px_rgba(245,166,35,0.4)] whitespace-nowrap shrink-0"
+              >
+                <span>{SITE_CONFIG.hero.primaryCta}</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+
+              <a
+                href="#work"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#141414] px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:border-[#F5A623]/60 hover:bg-[#1A1A1A] hover:shadow-[0_0_20px_rgba(245,166,35,0.12)] whitespace-nowrap shrink-0"
+              >
+                <Play className="h-4 w-4 text-[#F5A623]" />
+                <span>{SITE_CONFIG.hero.secondaryCta}</span>
+              </a>
+            </div>
+
+            {/* Tool badges row under buttons */}
+            <div className="mt-6 flex flex-wrap gap-2">
+              {SITE_CONFIG.about.tools.map((tool) => (
+                <span
+                  key={tool}
+                  className="inline-flex items-center rounded-lg border border-white/12 bg-[#141414] px-3 py-1.5 text-xs font-semibold text-neutral-200"
+                >
+                  {tool}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Right column (below text on mobile): ~25% larger portrait + 3D orbiting 9:16 Reels ring */}
+          <div className="lg:col-span-6">
+            <div
+              ref={stageRef}
+              onMouseEnter={() => {
+                pausedRef.current = true;
+              }}
+              onMouseLeave={() => {
+                pausedRef.current = false;
+              }}
+              className="relative mx-auto flex h-[390px] w-full max-w-[580px] items-center justify-center sm:h-[490px] lg:h-[520px]"
+            >
+              {/* Soft gold glow behind the photo */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F5A623]/28 blur-[76px] sm:h-88 sm:w-88"
+              />
+
+              {/* Center Portrait Frame (~25% larger) */}
+              <div className="relative z-20 aspect-[3/4] w-[240px] overflow-hidden rounded-2xl border border-[#F5A623]/80 bg-[#141414] shadow-[0_0_34px_rgba(245,166,35,0.28)] sm:w-[294px] lg:w-[315px]">
+                {!imgError ? (
+                  <img
+                    src={HERO_PORTRAIT_SRC}
+                    alt="Oladele Bright — Video Editor"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#141414] via-[#1A140B] to-[#0A0A0A] p-4 text-center">
+                    <Play className="mb-2 h-8 w-8 text-[#F5A623]" />
+                    <p className="font-display text-sm font-semibold text-white">
+                      Oladele Bright
+                    </p>
+                  </div>
+                )}
+
+                {/* Subtle bottom gradient scrim for caption legibility */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0A0A0A]/90 via-[#0A0A0A]/45 to-transparent"
+                />
+
+                <div className="absolute inset-x-3 bottom-3 text-center text-xs font-medium text-neutral-100">
+                  Oladele Bright · Video Editor
+                </div>
+              </div>
+
+              {/* Orbiting 3D Ring of 6 vertical (9:16) Reel Cards */}
+              {HERO_REELS.map((reel, index) => (
+                <div
+                  key={reel.id}
+                  ref={(el) => {
+                    cardRefs.current[index] = el;
+                  }}
+                  aria-label={`${reel.label} preview`}
+                  className="pointer-events-auto absolute left-1/2 top-1/2 -ml-[34px] -mt-[60px] aspect-[9/16] w-[68px] overflow-hidden rounded-xl border border-[#F5A623]/75 bg-[#121212] shadow-[0_8px_24px_rgba(0,0,0,0.7)] will-change-transform sm:-ml-[43px] sm:-mt-[76px] sm:w-[86px] lg:-ml-[46px] lg:-mt-[82px] lg:w-[92px]"
+                >
+                  {reel.videoSrc ? (
+                    <video
+                      src={reel.videoSrc}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#1A1712] via-[#121212] to-[#0A0A0A] p-1.5 text-center">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F5A623]/65 bg-[#0A0A0A]/80 text-[#F5A623] shadow-[0_0_12px_rgba(245,166,35,0.3)] sm:h-9 sm:w-9">
+                        <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                      </span>
+                      <span className="mt-2 text-[9px] font-semibold tracking-wide text-neutral-300 sm:text-[10px]">
+                        {reel.label}
+                      </span>
+                      <span className="text-[8px] tabular-nums text-neutral-500 sm:text-[9px]">
+                        {reel.duration}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Animated scroll-down indicator at bottom of hero */}
+        <div className="mt-8 flex justify-center sm:mt-10">
+          <a
+            href="#services"
+            aria-label="Scroll down to services"
+            className="group inline-flex flex-col items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-[#F5A623]"
+          >
+            <span>Scroll</span>
+            <span className="flex h-8 w-5 items-start justify-center rounded-full border border-white/20 p-1 transition-colors group-hover:border-[#F5A623]/60">
+              <span className="h-1.5 w-1 animate-bounce rounded-full bg-[#F5A623]" />
+            </span>
+            <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#F5A623]/80" />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/Navbar.tsx =====
+import {Menu, X} from 'lucide-react';
+import {useState} from 'react';
+import {SITE_CONFIG} from '../data/siteContent';
+
+export function Navbar() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleNavClick = (href: string) => {
+    setMobileMenuOpen(false);
+    const target = document.querySelector(href);
+    if (target) {
+      target.scrollIntoView({behavior: 'smooth'});
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/8 bg-[#0A0A0A]/90 backdrop-blur-md">
+      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:gap-6 lg:px-8">
+        {/* Brand wordmark + tagline */}
+        <a
+          href="#top"
+          className="flex min-w-0 shrink-0 flex-col leading-tight"
+        >
+          <span className="font-display text-xl font-extrabold tracking-tight text-white whitespace-nowrap">
+            <span className="text-[#F5A623]">{SITE_CONFIG.brandPrefix}</span>
+            <span>{SITE_CONFIG.brandSuffix}</span>
+          </span>
+          <span className="hidden text-[11px] font-normal text-neutral-400 sm:block whitespace-nowrap">
+            {SITE_CONFIG.tagline}
+          </span>
+        </a>
+
+        {/* Navigation links */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-4 lg:flex xl:gap-6"
+        >
+          {SITE_CONFIG.navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="group relative py-1 text-sm font-medium text-neutral-300 transition-colors duration-200 hover:text-white whitespace-nowrap shrink-0"
+            >
+              {link.label}
+              <span className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-[#F5A623] transition-transform duration-200 group-hover:scale-x-100" />
+            </a>
+          ))}
+        </nav>
+
+        {/* Primary CTA & mobile menu toggle */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a
+            href="#contact"
+            className="hidden rounded-lg bg-[#F5A623] px-4 py-2.5 text-xs font-bold text-[#0A0A0A] transition-all duration-200 hover:bg-[#FFB845] hover:shadow-[0_0_20px_rgba(245,166,35,0.4)] sm:inline-flex whitespace-nowrap shrink-0"
+          >
+            Let's Work Together
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#141414] text-neutral-200 transition-colors hover:border-[#F5A623]/50 hover:text-white lg:hidden"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile collapsible drawer */}
+      {mobileMenuOpen && (
+        <div className="border-t border-white/8 bg-[#0A0A0A] px-4 pb-5 pt-3 lg:hidden">
+          <p className="px-3 pb-2 text-xs text-neutral-400 sm:hidden">
+            {SITE_CONFIG.tagline}
+          </p>
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            {SITE_CONFIG.navLinks.map((link) => (
+              <button
+                key={link.href}
+                type="button"
+                onClick={() => handleNavClick(link.href)}
+                className="flex min-h-[44px] w-full items-center rounded-lg px-3 text-left text-sm font-medium text-neutral-200 transition-colors hover:bg-[#141414] hover:text-[#F5A623]"
+              >
+                {link.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => handleNavClick('#contact')}
+              className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#F5A623] px-4 py-2.5 text-sm font-bold text-[#0A0A0A] transition-all hover:bg-[#FFB845]"
+            >
+              Let's Work Together
+            </button>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/PortfolioSection.tsx =====
+import {ExternalLink, Film, Play, X} from 'lucide-react';
+import {useEffect, useState} from 'react';
+import {
+  type PortfolioCategory,
+  type PortfolioItem,
+  type ServiceId,
+  SITE_CONFIG,
+} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+interface PortfolioSectionProps {
+  onSelectServiceForQuote: (service: ServiceId) => void;
+}
+
+const CATEGORY_TO_SERVICE: Record<Exclude<PortfolioCategory, 'All'>, ServiceId> = {
+  'Social Media': 'Social Media Videos (Reels, TikTok, Shorts)',
+  YouTube: 'YouTube Video Editing',
+  Adverts: 'Business Adverts & Promo Videos',
+  Weddings: 'Wedding & Event Videos',
+  'AI Videos': 'AI Videos',
+};
+
+function getEmbedUrl(rawUrl: string): string | null {
+  if (!rawUrl.trim()) return null;
+
+  try {
+    const url = new URL(rawUrl);
+
+    // YouTube standard or shorts or share links
+    if (url.hostname.includes('youtube.com')) {
+      const videoId = url.searchParams.get('v');
+      if (videoId) return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      if (url.pathname.startsWith('/shorts/')) {
+        const shortId = url.pathname.split('/shorts/')[1]?.split('/')[0];
+        if (shortId) return `https://www.youtube.com/embed/${shortId}?autoplay=1`;
+      }
+      if (url.pathname.startsWith('/embed/')) {
+        return rawUrl;
+      }
+    }
+
+    if (url.hostname === 'youtu.be') {
+      const id = url.pathname.slice(1);
+      if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
+    }
+
+    // Google Drive file view links -> preview embed
+    if (url.hostname.includes('drive.google.com')) {
+      const match = url.pathname.match(/\/file\/d\/([^/]+)/);
+      if (match?.[1]) {
+        return `https://drive.google.com/file/d/${match[1]}/preview`;
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+function CustomCardVisual({type}: {type: 'ai-reel' | 'vertical-creator'}) {
+  if (type === 'ai-reel') {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#17130C] via-[#121212] to-[#0A0A0A]">
+        <svg
+          viewBox="0 0 400 225"
+          className="h-full w-full opacity-90"
+          aria-hidden="true"
+        >
+          <defs>
+            <radialGradient id="aiGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#F5A623" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#0A0A0A" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="400" height="225" fill="#101010" />
+          <circle cx="200" cy="112" r="98" fill="url(#aiGlow)" />
+          <g stroke="#F5A623" strokeOpacity="0.35" strokeWidth="1" fill="none">
+            <rect x="44" y="34" width="312" height="157" rx="10" />
+            <line x1="44" y1="154" x2="356" y2="154" />
+            <path d="M74 114 C120 65, 165 145, 210 96 C255 48, 290 132, 330 88" strokeWidth="2" strokeOpacity="0.7" />
+          </g>
+          <g fill="#F5A623" fillOpacity="0.65">
+            <circle cx="74" cy="114" r="3.5" />
+            <circle cx="210" cy="96" r="4" />
+            <circle cx="330" cy="88" r="3.5" />
+            <rect x="64" y="167" width="44" height="6" rx="2" />
+            <rect x="116" y="167" width="84" height="6" rx="2" fillOpacity="0.4" />
+            <rect x="208" y="167" width="64" height="6" rx="2" fillOpacity="0.85" />
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#161616] via-[#12100C] to-[#0A0A0A]">
+      <svg
+        viewBox="0 0 400 225"
+        className="h-full w-full opacity-90"
+        aria-hidden="true"
+      >
+        <rect width="400" height="225" fill="#111111" />
+        <rect x="148" y="20" width="104" height="185" rx="14" fill="#1A1712" stroke="#F5A623" strokeOpacity="0.45" strokeWidth="1.5" />
+        <rect x="160" y="36" width="80" height="106" rx="6" fill="#0E0E0E" />
+        <rect x="160" y="152" width="80" height="10" rx="3" fill="#F5A623" fillOpacity="0.8" />
+        <rect x="168" y="168" width="64" height="7" rx="3" fill="#FFFFFF" fillOpacity="0.35" />
+        <g stroke="#FFFFFF" strokeOpacity="0.14" strokeWidth="1">
+          <line x1="36" y1="68" x2="124" y2="68" />
+          <line x1="36" y1="92" x2="112" y2="92" />
+          <line x1="276" y1="132" x2="364" y2="132" />
+          <line x1="286" y1="156" x2="364" y2="156" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+export function PortfolioSection({onSelectServiceForQuote}: PortfolioSectionProps) {
+  const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
+  const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  const filteredItems =
+    activeCategory === 'All'
+      ? SITE_CONFIG.portfolioItems
+      : SITE_CONFIG.portfolioItems.filter((item) => item.category === activeCategory);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelectedItem(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const embedUrl = selectedItem ? getEmbedUrl(selectedItem.videoUrl) : null;
+
+  return (
+    <section
+      id="work"
+      className="border-b border-white/8 bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-xl">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Selected Work
+              </h2>
+              <p className="mt-2 text-sm text-neutral-400 sm:text-base">
+                Browse sample edits across formats. Click any project to preview.
+              </p>
+            </div>
+
+            {/* Category filter buttons */}
+            <div
+              role="tablist"
+              aria-label="Filter portfolio by video category"
+              className="flex flex-wrap gap-2"
+            >
+              {SITE_CONFIG.portfolioCategories.map((category) => {
+                const isActive = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(category)}
+                    className={`min-h-[40px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-all duration-200 whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-[#F5A623] text-[#0A0A0A] shadow-[0_0_16px_rgba(245,166,35,0.3)]'
+                        : 'border border-white/10 bg-[#141414] text-neutral-300 hover:border-[#F5A623]/40 hover:text-white'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 6-card portfolio grid */}
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredItems.map((item) => {
+              const showImage = item.thumbnail && !failedImages[item.id];
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedItem(item)}
+                  className="group flex flex-col overflow-hidden rounded-xl border border-white/8 bg-[#141414] text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F5A623]/50 hover:shadow-[0_10px_30px_rgba(245,166,35,0.12)]"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-[#0F0F0F]">
+                    {showImage ? (
+                      <img
+                        src={item.thumbnail}
+                        alt={`${item.title} — ${item.category} video edit sample`}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImages((prev) => ({...prev, [item.id]: true}))
+                        }
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : item.visualType ? (
+                      <CustomCardVisual type={item.visualType} />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-[#141414]">
+                        <Film className="h-9 w-9 text-[#F5A623]/70" />
+                      </div>
+                    )}
+
+                    {/* Contrast scrim */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15 transition-opacity duration-200 group-hover:opacity-90"
+                    />
+
+                    {/* Play button overlay */}
+                    <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#F5A623]/60 bg-[#0A0A0A]/80 text-[#F5A623] backdrop-blur-sm transition-all duration-200 group-hover:scale-105 group-hover:bg-[#F5A623] group-hover:text-[#0A0A0A] group-hover:shadow-[0_0_24px_rgba(245,166,35,0.5)]">
+                      <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    </span>
+                  </div>
+
+                  {/* Card metadata & title (zero-pill unboxed typography) */}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs font-medium text-[#F5A623]">
+                        <span>{item.category}</span>
+                        <span aria-hidden="true" className="text-neutral-500">
+                          ·
+                        </span>
+                        <span className="tabular-nums text-neutral-400">
+                          {item.duration}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-1.5 font-display text-base font-bold text-white transition-colors group-hover:text-[#F5A623]">
+                        {item.title}
+                      </h3>
+                    </div>
+
+                    <p className="mt-2 text-xs text-neutral-400">
+                      {item.clientType}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </FadeInSection>
+      </div>
+
+      {/* Video Lightbox / Preview Modal */}
+      {selectedItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="portfolio-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedItem(null)}
+        >
+          <div
+            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-white/12 bg-[#141414] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-white/8 px-5 py-4">
+              <div>
+                <p className="text-xs font-medium text-[#F5A623]">
+                  {selectedItem.category} · {selectedItem.duration}
+                </p>
+                <h3
+                  id="portfolio-modal-title"
+                  className="font-display text-lg font-bold text-white"
+                >
+                  {selectedItem.title}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedItem(null)}
+                aria-label="Close video preview"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#0A0A0A] text-neutral-300 transition-colors hover:border-[#F5A623]/50 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="aspect-video w-full bg-[#0A0A0A]">
+              {embedUrl ? (
+                <iframe
+                  src={embedUrl}
+                  title={selectedItem.title}
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden p-6 text-center">
+                  {selectedItem.thumbnail && !failedImages[selectedItem.id] && (
+                    <img
+                      src={selectedItem.thumbnail}
+                      alt={selectedItem.title}
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 h-full w-full object-cover opacity-30"
+                    />
+                  )}
+                  <div className="relative z-10 max-w-md rounded-xl border border-white/10 bg-[#141414]/90 p-6 backdrop-blur-md">
+                    <Play className="mx-auto mb-3 h-8 w-8 text-[#F5A623]" />
+                    <p className="font-display text-base font-bold text-white">
+                      Sample Video Slot Ready
+                    </p>
+                    <p className="mt-2 text-sm text-neutral-300">
+                      {selectedItem.notes}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-3 border-t border-white/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-neutral-400">{selectedItem.clientType}</p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {selectedItem.videoUrl && (
+                  <a
+                    href={selectedItem.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:border-[#F5A623]/60"
+                  >
+                    <span>Open Original Link</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const mappedService =
+                      CATEGORY_TO_SERVICE[selectedItem.category];
+                    setSelectedItem(null);
+                    onSelectServiceForQuote(mappedService);
+                    document
+                      .querySelector('#contact')
+                      ?.scrollIntoView({behavior: 'smooth'});
+                  }}
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#F5A623] px-4 py-2 text-xs font-bold text-[#0A0A0A] transition-all hover:bg-[#FFB845]"
+                >
+                  Request a Similar Edit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/ProcessSection.tsx =====
+import {SITE_CONFIG} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+export function ProcessSection() {
+  return (
+    <section
+      id="process"
+      className="border-b border-white/8 bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              How It Works
+            </h2>
+            <p className="mt-2 text-sm text-neutral-400 sm:text-base">
+              A clear, four-step editing workflow from raw upload to final delivery.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SITE_CONFIG.processSteps.map((item) => (
+              <div
+                key={item.step}
+                className="flex flex-col rounded-xl border border-white/8 bg-[#141414] p-6 transition-all duration-200 hover:border-[#F5A623]/40 hover:shadow-[0_8px_24px_rgba(245,166,35,0.08)]"
+              >
+                <span className="font-display text-3xl font-extrabold tabular-nums text-[#F5A623]">
+                  {item.step}
+                </span>
+                <h3 className="mt-4 font-display text-base font-bold leading-snug text-white">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </FadeInSection>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/ServicesSection.tsx =====
+import {Heart, Megaphone, Smartphone, Sparkles, Youtube} from 'lucide-react';
+import {SITE_CONFIG} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+const ICON_MAP = {
+  Smartphone,
+  Youtube,
+  Megaphone,
+  Heart,
+  Sparkles,
+};
+
+export function ServicesSection() {
+  return (
+    <section
+      id="services"
+      className="border-b border-white/8 bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Editing Services
+            </h2>
+            <p className="mt-2 text-sm text-neutral-400 sm:text-base">
+              Tailored post-production built for reach, retention, and brand impact.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {SITE_CONFIG.services.map((service) => {
+              const IconComponent = ICON_MAP[service.icon];
+              return (
+                <article
+                  key={service.id}
+                  className="group flex flex-col rounded-xl border border-white/8 bg-[#141414] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F5A623]/45 hover:shadow-[0_8px_28px_rgba(245,166,35,0.1)]"
+                >
+                  <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#F5A623]/12 text-[#F5A623] transition-colors duration-200 group-hover:bg-[#F5A623] group-hover:text-[#0A0A0A]">
+                    <IconComponent className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-display text-sm font-bold leading-snug text-white">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+                    {service.description}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </FadeInSection>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/components/TestimonialsSection.tsx =====
+import {Quote} from 'lucide-react';
+import {SITE_CONFIG} from '../data/siteContent';
+import {FadeInSection} from './FadeInSection';
+
+export function TestimonialsSection() {
+  return (
+    <section
+      aria-labelledby="testimonials-heading"
+      className="border-b border-white/8 bg-[#0A0A0A] py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <FadeInSection>
+          <div className="max-w-2xl">
+            <h2
+              id="testimonials-heading"
+              className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl"
+            >
+              Client Testimonials
+            </h2>
+            <p className="mt-2 text-sm text-neutral-400 sm:text-base">
+              Feedback from creators and brands we partner with.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {SITE_CONFIG.testimonials.map((item) => (
+              <figure
+                key={item.id}
+                className="flex flex-col justify-between rounded-xl border border-white/8 bg-[#141414] p-6 transition-all duration-200 hover:border-[#F5A623]/35"
+              >
+                <div>
+                  <Quote className="h-6 w-6 text-[#F5A623]/75" aria-hidden="true" />
+                  <blockquote className="mt-4 text-base leading-relaxed text-neutral-200">
+                    “{item.quote}”
+                  </blockquote>
+                </div>
+
+                <figcaption className="mt-6 border-t border-white/8 pt-4">
+                  <p className="font-display text-sm font-bold text-white">
+                    {item.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-neutral-400">{item.role}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </FadeInSection>
+      </div>
+    </section>
+  );
+}
+
+===== END FILE =====
+
+===== FILE: src/data/siteContent.ts =====
+/**
+ * ============================================================================
+ * BRIGHTONAIN — EDITABLE SITE CONTENT
+ * ============================================================================
+ * Edit any text, contact links, video URLs, testimonials, or FAQs here.
+ * All sections across the website read directly from this file.
+ */
+
+export type ServiceId =
+  | 'Social Media Videos (Reels, TikTok, Shorts)'
+  | 'YouTube Video Editing'
+  | 'Business Adverts & Promo Videos'
+  | 'Wedding & Event Videos'
+  | 'AI Videos';
+
+export type PortfolioCategory =
+  | 'All'
+  | 'Social Media'
+  | 'YouTube'
+  | 'Adverts'
+  | 'Weddings'
+  | 'AI Videos';
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  category: Exclude<PortfolioCategory, 'All'>;
+  duration: string;
+  clientType: string;
+  thumbnail?: string;
+  visualType?: 'ai-reel' | 'vertical-creator';
+  /**
+   * Paste your YouTube (e.g. "https://www.youtube.com/watch?v=...")
+   * or Google Drive share link (e.g. "https://drive.google.com/file/d/.../view")
+   * here when ready.
+   */
+  videoUrl: string;
+  notes: string;
+}
+
+export interface BeforeAfterItem {
+  id: string;
+  title: string;
+  caption: string;
+  beforeLabel: string;
+  afterLabel: string;
+  beforeSummary: string;
+  afterSummary: string;
+  previewImage: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  name: string;
+  role: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const SITE_CONFIG = {
+  brandPrefix: 'Bright',
+  brandSuffix: 'onain',
+  tagline: 'Illuminating brands through video.',
+  ownerName: 'Oladele Bright',
+  location: 'Nigeria',
+  copyright: '© 2026 Brightonain. All rights reserved.',
+
+  // ==========================================================================
+  // CONTACT DETAILS — Replace these placeholders with your real links
+  // ==========================================================================
+  contact: {
+    email: 'oladeleolamidebright@gmail.com',
+    linkedinUrl: 'https://www.linkedin.com/in/oladele-bright-70366b338/',
+    instagramUrl: 'https://www.instagram.com/oladele_bright.o/',
+    whatsappDisplay: '+234 704 713 8240',
+    whatsappUrl: 'https://wa.me/2347047138240',
+  },
+
+  navLinks: [
+    {label: 'Work', href: '#work'},
+    {label: 'Services', href: '#services'},
+    {label: 'Process', href: '#process'},
+    {label: 'About', href: '#about'},
+    {label: 'FAQ', href: '#faq'},
+    {label: 'Contact', href: '#contact'},
+  ],
+
+  hero: {
+    headline: 'I Illuminate Brands Through Video',
+    subline:
+      "I'm Oladele Bright, a video editor for creators, founders and businesses. I turn raw clips into sharp, scroll-stopping stories that keep people watching.",
+    primaryCta: "Let's Work Together",
+    secondaryCta: 'View My Work',
+    backdropImage: '/src/assets/images/hero_editing_suite_1796504752762.jpg',
+  },
+
+  services: [
+    {
+      id: 'social-media',
+      icon: 'Smartphone' as const,
+      title: 'Social Media Videos (Reels, TikTok, Shorts)',
+      description:
+        'Snappy hooks, dynamic captions, and beat-synced pacing built to hold attention from frame one.',
+    },
+    {
+      id: 'youtube',
+      icon: 'Youtube' as const,
+      title: 'YouTube Video Editing',
+      description:
+        'Story-driven long-form cuts with clean B-roll, motion callouts, and retention-focused flow.',
+    },
+    {
+      id: 'adverts',
+      icon: 'Megaphone' as const,
+      title: 'Business Adverts & Promo Videos',
+      description:
+        'Conversion-ready product commercials and brand promos crafted to turn viewers into buyers.',
+    },
+    {
+      id: 'weddings',
+      icon: 'Heart' as const,
+      title: 'Wedding & Event Videos',
+      description:
+        'Warm, timeless highlight films and full-day recaps that preserve every emotional moment.',
+    },
+    {
+      id: 'ai-videos',
+      icon: 'Sparkles' as const,
+      title: 'AI Videos',
+      description:
+        'Modern AI-assisted visuals, voiceovers, and stylized storytelling tailored for forward-thinking brands.',
+    },
+  ],
+
+  portfolioCategories: [
+    'All',
+    'Social Media',
+    'YouTube',
+    'Adverts',
+    'Weddings',
+    'AI Videos',
+  ] as PortfolioCategory[],
+
+  // Replace `videoUrl` with your YouTube or Google Drive links anytime.
+  portfolioItems: [
+    {
+      id: 'work-1',
+      title: 'Creator Launch Reel Edit',
+      category: 'Social Media',
+      duration: '0:42',
+      clientType: 'Personal Brand · Vertical 9:16',
+      thumbnail: '/src/assets/images/portfolio_social_reel_1796504753180.jpg',
+      videoUrl: '',
+      notes: 'Placeholder sample — paste your YouTube Shorts, Instagram Reel, or Google Drive link in src/data/siteContent.ts.',
+    },
+    {
+      id: 'work-2',
+      title: 'Founder Studio Deep-Dive',
+      category: 'YouTube',
+      duration: '14:18',
+      clientType: 'Podcast & Documentary · 4K 16:9',
+      thumbnail: '/src/assets/images/portfolio_youtube_doc_1796504753976.jpg',
+      videoUrl: '',
+      notes: 'Placeholder sample — paste your YouTube video or Google Drive link in src/data/siteContent.ts.',
+    },
+    {
+      id: 'work-3',
+      title: 'Luxury Timepiece Commercial',
+      category: 'Adverts',
+      duration: '0:30',
+      clientType: 'Product Launch · Commercial Cut',
+      thumbnail: '/src/assets/images/portfolio_brand_advert_1796504754378.jpg',
+      videoUrl: '',
+      notes: 'Placeholder sample — paste your advert YouTube or Google Drive link in src/data/siteContent.ts.',
+    },
+    {
+      id: 'work-4',
+      title: 'Lagos Evening Wedding Film',
+      category: 'Weddings',
+      duration: '05:24',
+      clientType: 'Wedding Highlight · Cinema Grade',
+      thumbnail: '/src/assets/images/portfolio_wedding_film_1796504754494.jpg',
+      videoUrl: '',
+      notes: 'Placeholder sample — paste your wedding film YouTube or Google Drive link in src/data/siteContent.ts.',
+    },
+    {
+      id: 'work-5',
+      title: 'AI Brand Story Visualizer',
+      category: 'AI Videos',
+      duration: '0:55',
+      clientType: 'AI Concept Film · Sound Design',
+      visualType: 'ai-reel',
+      videoUrl: '',
+      notes: 'Placeholder sample — paste your AI video YouTube or Google Drive link in src/data/siteContent.ts.',
+    },
+    {
+      id: 'work-6',
+      title: 'High-Retention TikTok Series',
+      category: 'Social Media',
+      duration: '0:36',
+      clientType: 'Creator Growth · Kinetic Captions',
+      visualType: 'vertical-creator',
+      videoUrl: '',
+      notes: 'Placeholder sample — paste your TikTok/Reel Google Drive or YouTube link in src/data/siteContent.ts.',
+    },
+  ] as PortfolioItem[],
+
+  beforeAfter: [
+    {
+      id: 'ba-1',
+      title: 'Commercial Grade & Sound Polish',
+      caption:
+        'Flat camera LOG footage transformed with warm cinematic color grading, crisp audio leveling, and sharp pacing.',
+      beforeLabel: 'Before · Raw Unedited Clip',
+      afterLabel: 'After · Final Cinema Edit',
+      beforeSummary: 'Washed-out LOG profile, uneven room audio, dead pauses',
+      afterSummary: 'Warm gold-balanced grade, SFX risers, tight 30s cut',
+      previewImage: '/src/assets/images/portfolio_brand_advert_1796504754378.jpg',
+    },
+    {
+      id: 'ba-2',
+      title: 'Creator Reel Retention Upgrade',
+      caption:
+        'Standard talking-head recording rebuilt with punch-in cuts, custom kinetic captions, and visual B-roll.',
+      beforeLabel: 'Before · Single Raw Take',
+      afterLabel: 'After · Retention-Ready Reel',
+      beforeSummary: 'Static framing, unedited pauses, zero motion graphics',
+      afterSummary: 'Dynamic 2-second hook, animated subtitles, studio grade',
+      previewImage: '/src/assets/images/portfolio_social_reel_1796504753180.jpg',
+    },
+  ] as BeforeAfterItem[],
+
+  processSteps: [
+    {
+      step: '01',
+      title: 'Send your footage and brief',
+      description:
+        'Share your raw clips via Google Drive or WeTransfer along with your goal, reference style, and platform.',
+    },
+    {
+      step: '02',
+      title: 'I edit it',
+      description:
+        'I assemble the story, cut dead air, add motion graphics, mix clean audio, and apply cinematic color grading.',
+    },
+    {
+      step: '03',
+      title: 'You review and request changes',
+      description:
+        'Watch the private review link and send timestamped feedback so every frame matches your vision.',
+    },
+    {
+      step: '04',
+      title: 'Get your final video',
+      description:
+        'Receive your polished, export-ready video files formatted for YouTube, Instagram, TikTok, or broadcast.',
+    },
+  ],
+
+  // TODO: These are placeholders. Replace each one with real feedback from a real client
+  // (a short message or screenshot) before publishing the site.
+  testimonials: [
+    {
+      id: 'test-1',
+      quote: 'Client testimonial goes here',
+      name: 'Client Name 1',
+      role: 'Content Creator · Placeholder',
+    },
+    {
+      id: 'test-2',
+      quote: 'Client testimonial goes here',
+      name: 'Client Name 2',
+      role: 'Business Founder · Placeholder',
+    },
+    {
+      id: 'test-3',
+      quote: 'Client testimonial goes here',
+      name: 'Client Name 3',
+      role: 'Event Client · Placeholder',
+    },
+  ] as TestimonialItem[],
+
+  about: {
+    // Replace this path with your uploaded portrait photo whenever you're ready.
+    photoUrl: '/src/assets/images/editor_oladele_bright_1796504755765.jpg',
+    heading: 'Meet Oladele Bright',
+    bio: "I'm Oladele Bright, the editor behind Brightonain. I turn raw footage into videos that make brands stand out.",
+    secondaryBio:
+      'Based in Nigeria and working with creators, businesses, and event storytellers worldwide, I focus on clean rhythm, emotional clarity, and edits that earn every second of viewer attention.',
+    tools: ['CapCut', 'Premiere Pro', 'DaVinci Resolve', 'After Effects'],
+  },
+
+  faqs: [
+    {
+      id: 'faq-1',
+      question: 'How long does an edit take?',
+      answer:
+        'Short-form videos (Reels, TikTok, Shorts) typically take 24–48 hours. Long-form YouTube edits, business adverts, and wedding films usually take 3–7 days depending on footage length and complexity.',
+    },
+    {
+      id: 'faq-2',
+      question: 'How many revisions are included?',
+      answer:
+        'Every project includes 2 rounds of revisions so we can fine-tune pacing, captions, music, or color until you are completely satisfied.',
+    },
+    {
+      id: 'faq-3',
+      question: 'What do I need to send you?',
+      answer:
+        'Just upload your raw footage, logo or brand assets (if any), and a short note or sample link showing the style you want via Google Drive, Dropbox, or WeTransfer.',
+    },
+    {
+      id: 'faq-4',
+      question: 'What video formats do you deliver?',
+      answer:
+        'Final videos are delivered in crisp MP4 (H.264/H.265) at 1080p or 4K, tailored to your target aspect ratio—9:16 vertical for Reels/TikTok/Shorts, 16:9 widescreen for YouTube, or 1:1/4:5 for ads.',
+    },
+    {
+      id: 'faq-5',
+      question: 'How do I pay?',
+      answer:
+        'Projects are confirmed with an upfront deposit and the balance upon final approval. Payments are accepted conveniently via local bank transfer in Nigeria or international transfer options discussed during your quote.',
+    },
+  ] as FaqItem[],
+
+  serviceOptions: [
+    'Social Media Videos (Reels, TikTok, Shorts)',
+    'YouTube Video Editing',
+    'Business Adverts & Promo Videos',
+    'Wedding & Event Videos',
+    'AI Videos',
+  ] as ServiceId[],
+};
+
+===== END FILE =====
+
+===== FILE: src/index.css =====
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-obsidian: #0A0A0A;
+  --color-surface: #141414;
+  --color-surface-elevated: #1A1A1A;
+  --color-gold: #F5A623;
+  --color-gold-hover: #FFB845;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+    background-color: #0A0A0A;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Optical legibility compensation on dark canvas */
+  p, li, span {
+    letter-spacing: 0.008em;
+  }
+
+  /* Focus ring accessibility */
+  :focus-visible {
+    outline: 2px solid #F5A623;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+===== END FILE =====
+
+===== FILE: src/main.tsx =====
+import {createRoot} from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(<App />);
+
+===== END FILE =====

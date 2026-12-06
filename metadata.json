@@ -1,0 +1,6 @@
+{
+  "name": "Brightonain | Video Editing",
+  "description": "Illuminating brands through video. Professional video editing for creators, businesses, weddings, and AI video production by Oladele Bright.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
